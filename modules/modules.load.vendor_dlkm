@@ -25,6 +25,7 @@ asix.ko
 ax88179_178a.ko
 mtk_u_ether.ko
 mtk_usb_f_rndis.ko
+rps_perf.ko
 mtk_battery_oc_throttling.ko
 mtk_low_battery_throttling.ko
 mtk_dynamic_loading_throttling.ko
@@ -77,6 +78,7 @@ snd-soc-mtk-scp-ultra.ko
 mt6855-mt6369.ko
 mddp.ko
 mtk_qos.ko
+atf_logger.ko
 mtk-vow.ko
 mtk-scp-vow.ko
 vcp.ko
@@ -128,6 +130,7 @@ scp.ko
 mtk_cm_ipi.ko
 mtk_cm_mgr.ko
 mtk_cm_mgr_mt6855.ko
+trace_mmstat.ko
 imgsensor_isp6s.ko
 camera_eeprom.ko
 archcounter_timesync.ko
@@ -144,6 +147,7 @@ camera_dip_isp6s.ko
 widevine_driver.ko
 sec.ko
 vdec-fmt.ko
+mtk_perf_common.ko
 mtk-pwm.ko
 mtk_irtx_pwm.ko
 arm_dsu_pmu.ko

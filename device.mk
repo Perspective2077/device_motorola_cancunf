@@ -63,6 +63,7 @@ PRODUCT_PACKAGES += \
     audioclient-types-aidl-cpp.vendor
 
 PRODUCT_PACKAGES += \
+    BesLoudness \
     MtkInCallService
 
 PRODUCT_COPY_FILES += \
@@ -85,8 +86,7 @@ PRODUCT_COPY_FILES += \
 
 # Bluetooth
 PRODUCT_PACKAGES += \
-    android.hardware.bluetooth.audio-impl \
-    android.hardware.bluetooth-service.mediatek
+    android.hardware.bluetooth.audio-impl
 
 # Boot
 PRODUCT_PACKAGES += \
@@ -97,26 +97,25 @@ PRODUCT_PACKAGES += \
 PRODUCT_PACKAGES += \
     libcamera2ndk_vendor
 
-$(call soong_config_set,libcameraservice,ext_lib,//$(DEVICE_PATH):libcameraservice_extension.cancunf)
+# Cgroup
+PRODUCT_COPY_FILES += \
+    $(DEVICE_PATH)/configs/task_profiles.json:$(TARGET_COPY_OUT_VENDOR)/etc/task_profiles.json
 
 # Dex-pre-opt exclusions
 $(call add-product-dex-preopt-module-config,MotoSignatureApp,disable)
 
 # Display
 PRODUCT_PACKAGES += \
+    android.frameworks.displayservice@1.0.vendor \
     libhwc2on1adapter \
     libhwc2onfbadapter
 
 PRODUCT_PACKAGES += \
     android.hardware.graphics.composer@2.3-service
 
-# DisplayFeatures
-PRODUCT_PACKAGES += \
-    DisplayFeatures
-
 # DRM
 PRODUCT_PACKAGES += \
-    com.android.hardware.drm.clearkey
+    android.hardware.drm-service.clearkey
 
 # Dynamic Partitions
 PRODUCT_USE_DYNAMIC_PARTITIONS := true
@@ -129,7 +128,7 @@ $(call inherit-product, $(SRC_TARGET_DIR)/product/emulated_storage.mk)
 
 # Fastboot
 PRODUCT_PACKAGES += \
-    android.hardware.fastboot-service.example_recovery \
+    android.hardware.fastboot@1.1-impl-mock \
     fastbootd
 
 # Felica 
@@ -149,6 +148,7 @@ PRODUCT_PACKAGES += \
 
 # Gatekeeper
 PRODUCT_PACKAGES += \
+    android.hardware.gatekeeper@1.0.vendor \
     android.hardware.gatekeeper@1.0-impl \
     android.hardware.gatekeeper@1.0-service
 
@@ -162,12 +162,8 @@ PRODUCT_PACKAGES += \
     libpcap.vendor
 
 # IMS
-$(call inherit-product, hardware/mediatek/frameworks/mediatek-frameworks.mk)
-
 PRODUCT_COPY_FILES += \
-    $(DEVICE_PATH)/configs/permissions/privapp-permissions-com.mediatek.ims.xml:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/permissions/privapp-permissions-com.mediatek.ims.xml \
-    $(DEVICE_PATH)/configs/permissions/mediatek-ims-base.xml:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/permissions/mediatek-ims-base.xml \
-    $(DEVICE_PATH)/configs/permissions/mediatek-ims-oem-plugin.xml:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/permissions/mediatek-ims-oem-plugin.xml
+    $(DEVICE_PATH)/configs/permissions/privapp-permissions-com.mediatek.ims.xml:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/permissions/privapp-permissions-com.mediatek.ims.xml
 
 # Init
 PRODUCT_PACKAGES += \
@@ -177,14 +173,13 @@ PRODUCT_PACKAGES += \
     init_connectivity.rc \
     init.connectivity.common.rc \
     init.cancunf.sku.rc \
-    init.insmod.sh \
     init.mmi.overlay.rc \
     init.mmi.rc \
+    init.modem.rc \
     init.mt6855.rc \
     init.mt6855.power.rc \
     init.mt6855.usb.rc \
     init.mtkgki.rc \
-    init.oem.fingerprint.sh \
     init.oem.hw.sh \
     init.project.rc \
     init.recovery.mt6855.rc \
@@ -196,9 +191,15 @@ PRODUCT_COPY_FILES += \
     $(call find-copy-subdir-files,*,$(DEVICE_PATH)/configs/idc/,$(TARGET_COPY_OUT_VENDOR)/usr/idc) \
     $(call find-copy-subdir-files,*,$(DEVICE_PATH)/configs/keylayout/,$(TARGET_COPY_OUT_VENDOR)/usr/keylayout)
 
+# Keymaster / Keymint
+PRODUCT_PACKAGES += \
+    libkeymint.vendor \
+    libpuresoftkeymasterdevice.vendor
+
 # Keystore
 PRODUCT_PACKAGES += \
-    android.hardware.hardware_keystore_V1.xml \
+    android.hardware.hardware_keystore.xml \
+    android.system.wifi.keystore@1.0.vendor \
     libkeystore-wifi-hidl \
     libkeystore-engine-wifi-hidl
 
@@ -217,9 +218,8 @@ PRODUCT_COPY_FILES += \
     $(DEVICE_PATH)/configs/media/media_profiles_V1_0.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_profiles_V1_0.xml \
     $(DEVICE_PATH)/configs/media/media_profiles_vendor.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_profiles_vendor.xml
 
-# Memtrack
-PRODUCT_PACKAGES += \
-    android.hardware.memtrack-service.mediatek
+PRODUCT_COPY_FILES += \
+    frameworks/av/media/libstagefright/data/media_codecs_google_audio.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_codecs_google_audio.xml
 
 # MotoActions
 PRODUCT_PACKAGES += \
@@ -236,6 +236,7 @@ PRODUCT_PACKAGES += \
 
 PRODUCT_PACKAGES += \
     com.android.nfc_extras \
+    libchrome.vendor \
     Tag
 
 PRODUCT_COPY_FILES += \
@@ -260,19 +261,16 @@ $(foreach DEVICE_SKU, $(DEVICE_UNAVAIL_NFC_SKUS), \
 PRODUCT_COPY_FILES += \
 $(foreach DEVICE_NFC_SKU, $(DEVICE_NFC_SKUS), \
     frameworks/native/data/etc/android.hardware.nfc.ese.xml:$(TARGET_COPY_OUT_ODM)/etc/permissions/sku_$(DEVICE_NFC_SKU)/android.hardware.nfc.ese.xml \
-    frameworks/native/data/etc/android.hardware.se.omapi.ese.xml:$(TARGET_COPY_OUT_ODM)/etc/permissions/sku_$(DEVICE_NFC_SKU)/android.hardware.se.omapi.ese.xml \
-    frameworks/native/data/etc/com.android.nfc_extras.xml:$(TARGET_COPY_OUT_ODM)/etc/permissions/sku_$(DEVICE_NFC_SKU)/com.android.nfc_extras.xml \
-    frameworks/native/data/etc/com.nxp.mifare.xml:$(TARGET_COPY_OUT_ODM)/etc/permissions/sku_$(DEVICE_NFC_SKU)/com.nxp.mifare.xml)
+    frameworks/native/data/etc/android.hardware.se.omapi.ese.xml:$(TARGET_COPY_OUT_ODM)/etc/permissions/sku_$(DEVICE_NFC_SKU)/android.hardware.se.omapi.ese.xml)
 
 # Overlay
 PRODUCT_PACKAGES += \
+    BesLoudnessOverlayCancunf \
     CarrierConfigOverlayCancunf \
-    DisplayFeaturesOverlayCancunf \
     EsimOverlayCancunf \
     FrameworksResOverlayCancunf \
     FrameworksResOverlayCancunfXT2343-1 \
     FrameworksResOverlayCancunfXT2343-2 \
-    LauncherOverlayCancunf \
     NfcResOverlayCancunf \
     PowerOffAlarmOverlayCancunf \
     SettingsOverlayCancunf \
@@ -285,13 +283,11 @@ PRODUCT_PACKAGES += \
     TetheringConfigResOverlayCancunf \
     WifiResOverlayCancunf \
     WifiResOverlayCancunpXT2431-1 \
-    WifiResOverlayCancunpXT2431-2 \
     WifiResOverlayCancunpXT2431-3
 
 PRODUCT_PACKAGES += \
     RegulatoryOverlayXT2343-1 \
     RegulatoryOverlayXT2343-2 \
-    RegulatoryOverlayXT2343-3 \
     RegulatoryOverlayXT2343-4 \
     RegulatoryOverlayXT2343-5 \
     RegulatoryOverlayXT2431-1 \
@@ -360,10 +356,12 @@ PRODUCT_PACKAGES += \
     android.hardware.power-service.pixel-libperfmgr
 
 PRODUCT_PACKAGES += \
+    android.hardware.power@1.2.vendor \
     libmtkperf_client_vendor \
     libmtkperf_client \
     libpowerhalwrap_vendor \
-    vendor.mediatek.hardware.mtkpower@1.2-service.stub
+    vendor.mediatek.hardware.mtkpower@1.2-service.stub \
+    vendor.mediatek.hardware.mtkpower@1.2.vendor
 
 PRODUCT_COPY_FILES += \
     $(DEVICE_PATH)/configs/powerhint-cancunp.json:$(TARGET_COPY_OUT_VENDOR)/etc/powerhint-cancunp.json \
@@ -404,9 +402,7 @@ PRODUCT_SOONG_NAMESPACES += \
     hardware/google/interfaces \
     hardware/google/pixel \
     hardware/mediatek \
-    hardware/mediatek/libaedv \
     hardware/mediatek/libmtkperf_client \
-    hardware/mediatek/wlan/wifi_hal \
     $(DEVICE_PATH)
 
 # Thermal
@@ -418,17 +414,17 @@ PRODUCT_COPY_FILES += \
 
 # Touch
 PRODUCT_PACKAGES += \
-    vendor.lineage.touch-service.cancunf
+    vendor.lineage.touch@1.0-service.cancunf
 
 # USB
-$(call soong_config_set_bool,android_hardware_mediatek_usb,audio_accessory_supported,true)
+$(call soong_config_set,android_hardware_mediatek_usb,audio_accessory_supported,true)
 
 PRODUCT_PACKAGES += \
     android.hardware.usb-service.mediatek \
     android.hardware.usb.gadget-service.mediatek
 
 # Vibrator
-$(call soong_config_set_bool,mediatek_vibrator,supports_effects,true)
+$(call soong_config_set,mediatek_vibrator,supports_effects,true)
 PRODUCT_PACKAGES += \
     android.hardware.vibrator-service.mediatek
 
@@ -438,11 +434,15 @@ PRODUCT_PACKAGES += \
 
 # Wifi
 PRODUCT_PACKAGES += \
-    android.hardware.wifi-service
+    android.hardware.wifi-service-lazy
 
 PRODUCT_PACKAGES += \
     hostapd \
-    wpa_supplicant
+    wpa_supplicant \
+    android.hardware.wifi.supplicant@1.4.vendor
+
+PRODUCT_PACKAGES += \
+    libwifi-hal-wrapper
 
 PRODUCT_COPY_FILES += \
     $(call find-copy-subdir-files,*,$(DEVICE_PATH)/configs/wifi/,$(TARGET_COPY_OUT_VENDOR)/etc/wifi)

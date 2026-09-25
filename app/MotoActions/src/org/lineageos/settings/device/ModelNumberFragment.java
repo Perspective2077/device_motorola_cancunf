@@ -19,13 +19,13 @@ package org.lineageos.settings.device;
 import android.os.Bundle;
 
 import androidx.preference.Preference;
-import com.android.settingslib.widget.SettingsBasePreferenceFragment;
+import androidx.preference.PreferenceFragment;
 
-public class ModelNumberFragment extends SettingsBasePreferenceFragment {
+public class ModelNumberFragment extends PreferenceFragment {
 
     @Override
     public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
-        setPreferencesFromResource(R.xml.model_number_panel, rootKey);
+        addPreferencesFromResource(R.xml.model_number_panel);
 
         findPreference(MotoActionsSettings.MODEL_NUMBER_KEY)
                 .setSummary(MotoActionsSettings.getModelNumberString(getActivity()));

@@ -21,16 +21,15 @@ import android.os.Bundle;
 import android.view.MenuItem;
 
 import androidx.preference.PreferenceCategory;
+import androidx.preference.PreferenceFragment;
 
-import com.android.settingslib.widget.SettingsBasePreferenceFragment;
-
-public class ActionsPreferenceFragment extends SettingsBasePreferenceFragment {
+public class ActionsPreferenceFragment extends PreferenceFragment {
 
     private static final String KEY_ACTIONS_CATEGORY = "actions_key";
 
     @Override
     public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
-        setPreferencesFromResource(R.xml.actions_panel, rootKey);
+        addPreferencesFromResource(R.xml.actions_panel);
     }
 
     @Override

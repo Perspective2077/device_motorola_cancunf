@@ -5,18 +5,6 @@
 //
 
 sh_binary {
-    name: "init.insmod.sh",
-    src: "init.insmod.sh",
-    vendor: true,
-}
-
-sh_binary {
-    name: "init.oem.fingerprint.sh",
-    src: "init.oem.fingerprint.sh",
-    vendor: true,
-}
-
-sh_binary {
     name: "init.oem.hw.sh",
     src: "init.oem.hw.sh",
     vendor: true,
@@ -68,6 +56,13 @@ prebuilt_etc {
 prebuilt_etc {
     name: "init.mmi.rc",
     src: "init.mmi.rc",
+    relative_install_path: "init/hw",
+    vendor: true,
+}
+
+prebuilt_etc {
+    name: "init.modem.rc",
+    src: "init.modem.rc",
     relative_install_path: "init/hw",
     vendor: true,
 }

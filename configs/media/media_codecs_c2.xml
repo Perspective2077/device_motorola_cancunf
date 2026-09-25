@@ -16,18 +16,12 @@
 
 <MediaCodecs>
     <Settings>
-        <Variant name="slow-cpu" enabled="false"/>
+        <Variant name="slow-cpu" enabled="true"/>
     </Settings>
     <Decoders>
         <MediaCodec name="c2.mtk.hevc.decoder" type="video/hevc" >
             <Alias name="OMX.MTK.VIDEO.DECODER.HEVC" />
-            <Limit name="alignment" value="2x2" />
-            <Limit name="block-size" value="16x16" />
             <Limit name="size" min="16x16" max="2560x1440" />
-            <!-- max 2560x1440@30 -->
-            <Limit name="block-count" range="1-14400" />
-            <Limit name="blocks-per-second" range="1-432000" />
-            <Limit name="bitrate" range="1-60000000" />
             <Feature name="adaptive-playback"/>
             <Limit name="concurrent-instances" max="15" />
             <Limit name="performance-point-2560x1440" value="30" />
@@ -36,13 +30,7 @@
         </MediaCodec>
         <MediaCodec name="c2.mtk.hevc.decoder.secure" type="video/hevc" >
             <Alias name="OMX.MTK.VIDEO.DECODER.HEVC.secure" />
-            <Limit name="alignment" value="2x2" />
-            <Limit name="block-size" value="16x16" />
             <Limit name="size" min="16x16" max="1920x1080" />
-            <!-- max 2560x1440@30 -->
-            <Limit name="block-count" range="1-14400" />
-            <Limit name="blocks-per-second" range="1-432000" />
-            <Limit name="bitrate" range="1-60000000" />
             <Quirk name="wants-NAL-fragments" />
             <Feature name="secure-playback" required="true" />
             <Feature name="adaptive-playback"/>
@@ -51,26 +39,14 @@
         </MediaCodec>
         <MediaCodec name="c2.mtk.mpeg4.decoder" type="video/mp4v-es" >
             <Alias name="OMX.MTK.VIDEO.DECODER.MPEG4" />
-            <Limit name="alignment" value="2x2" />
-            <Limit name="block-size" value="16x16" />
             <Limit name="size" min="16x16" max="2048x1088" />
-            <!-- max 2048x1088@60 -->
-            <Limit name="block-count" range="1-8704" />
-            <Limit name="blocks-per-second" range="1-522240" />
-            <Limit name="bitrate" range="1-60000000" />
             <Feature name="adaptive-playback"/>
             <Limit name="concurrent-instances" max="15" />
             <Limit name="performance-point-1920x1080" value="60" />
         </MediaCodec>
         <MediaCodec name="c2.mtk.mpeg2.decoder" type="video/mpeg2" >
             <Alias name="OMX.MTK.VIDEO.DECODER.MPEG2" />
-            <Limit name="alignment" value="2x2" />
-            <Limit name="block-size" value="16x16" />
             <Limit name="size" min="16x16" max="2048x1088" />
-            <!-- max 2048x1088@60 -->
-            <Limit name="block-count" range="1-8704" />
-            <Limit name="blocks-per-second" range="1-522240" />
-            <Limit name="bitrate" range="1-60000000" />
             <Feature name="adaptive-playback"/>
             <Limit name="concurrent-instances" max="15" />
             <Limit name="performance-point-1920x1080" value="60" />
@@ -84,30 +60,18 @@
         </MediaCodec>
         <MediaCodec name="c2.mtk.avc.decoder" type="video/avc" >
             <Alias name="OMX.MTK.VIDEO.DECODER.AVC" />
-            <Limit name="alignment" value="2x2" />
-            <Limit name="block-size" value="16x16" />
             <Limit name="size" min="64x64" max="2560x1440" />
-            <!-- max 2560x1440@30 -->
-            <Limit name="block-count" range="16-14400" />
-            <Limit name="blocks-per-second" range="16-432000" />
-            <Limit name="bitrate" range="1-60000000" />
             <Quirk name="wants-NAL-fragments" />
             <Feature name="adaptive-playback"/>
-            <Feature name="can-swap-width-height" value="1"/>
             <Limit name="concurrent-instances" max="15" />
+            <Feature name="can-swap-width-height" value="1"/>
             <Limit name="performance-point-2560x1440" value="30" />
             <Limit name="performance-point-1920x1088" value="60" />
             <Limit name="performance-point-1280x720" value="120" />
         </MediaCodec>
         <MediaCodec name="c2.mtk.avc.decoder.secure" type="video/avc" >
             <Alias name="OMX.MTK.VIDEO.DECODER.AVC.secure" />
-            <Limit name="alignment" value="2x2" />
-            <Limit name="block-size" value="16x16" />
             <Limit name="size" min="64x64" max="1920x1080" />
-            <!-- max 2560x1440@30 -->
-            <Limit name="block-count" range="16-14400" />
-            <Limit name="blocks-per-second" range="16-864000" />
-            <Limit name="bitrate" range="1-60000000" />
             <Quirk name="wants-NAL-fragments" />
             <Feature name="secure-playback" required="true" />
             <Feature name="adaptive-playback"/>
@@ -116,33 +80,21 @@
         </MediaCodec>
         <MediaCodec name="c2.mtk.heif.decoder" type="image/vnd.android.heic" >
             <Alias name="OMX.MTK.VIDEO.DECODER.HEIF" />
-            <Limit name="size" min="16x16" max="5120x2560" />
+            <Limit name="size" min="16x16" max="16383x16383" />
             <Feature name="adaptive-playback"/>
             <Limit name="concurrent-instances" max="15" />
             <Limit name="performance-point-3840x2160" value="30" />
         </MediaCodec>
         <MediaCodec name="c2.mtk.vpx.decoder" type="video/x-vnd.on2.vp8" >
             <Alias name="OMX.MTK.VIDEO.DECODER.VPX" />
-            <Limit name="alignment" value="2x2" />
-            <Limit name="block-size" value="16x16" />
             <Limit name="size" min="16x16" max="1920x1088" />
-            <!-- max 1920x1088@60 -->
-            <Limit name="block-count" range="1-8704" />
-            <Limit name="blocks-per-second" range="1-261120" />
-            <Limit name="bitrate" range="1-40000000" />
             <Feature name="adaptive-playback"/>
             <Limit name="concurrent-instances" max="15" />
             <Limit name="performance-point-1920x1088" value="60" />
         </MediaCodec>
         <MediaCodec name="c2.mtk.vp9.decoder" type="video/x-vnd.on2.vp9" >
             <Alias name="OMX.MTK.VIDEO.DECODER.VP9" />
-            <Limit name="alignment" value="1x1" />
-            <Limit name="block-size" value="16x16" />
             <Limit name="size" min="16x16" max="2560x1440" />
-            <!-- max 2560x1440@30 -->
-            <Limit name="block-count" range="1-14400" />
-            <Limit name="blocks-per-second" range="1-432000" />
-            <Limit name="bitrate" range="1-40000000" />
             <Feature name="adaptive-playback"/>
             <Limit name="concurrent-instances" max="15" />
             <Limit name="performance-point-2560x1440" value="30" />
@@ -151,13 +103,7 @@
         </MediaCodec>
         <MediaCodec name="c2.mtk.vp9.decoder.secure" type="video/x-vnd.on2.vp9" >
             <Alias name="OMX.MTK.VIDEO.DECODER.VP9.secure" />
-            <Limit name="alignment" value="1x1" />
-            <Limit name="block-size" value="16x16" />
             <Limit name="size" min="16x16" max="1920x1080" />
-            <!-- max 2560x1440@30 -->
-            <Limit name="block-count" range="1-14400" />
-            <Limit name="blocks-per-second" range="1-432000" />
-            <Limit name="bitrate" range="1-60000000" />
             <Quirk name="wants-NAL-fragments" />
             <Feature name="secure-playback" required="true" />
             <Feature name="adaptive-playback"/>
@@ -169,26 +115,18 @@
         <MediaCodec name="c2.mtk.avc.encoder" type="video/avc" >
             <Alias name="OMX.MTK.VIDEO.ENCODER.AVC" />
             <Limit name="size" min="160x160" max="2560x1440" />
-            <Limit name="alignment" value="2x2" />
+            <Limit name="alignment" value="16x8" />
             <Limit name="block-size" value="16x16" />
-             <!-- max 2560x1440@30 -->
-            <Limit name="block-count" range="100-14400" />
-            <Limit name="blocks-per-second" range="100-489600" />
-            <Limit name="bitrate" range="1-60000000" />
             <Limit name="concurrent-instances" max="10" />
-            <Feature name="can-swap-width-height" />
+            <Feature name="can-swap-width-height" value="1"/>
             <Limit name="performance-point-2560x1440" value="30" />
             <Limit name="performance-point-1920x1080" value="60" />
             <Limit name="performance-point-1280x720" value="120" />
         </MediaCodec>
         <MediaCodec name="c2.mtk.avc.encoder.secure" type="video/avc" >
             <Limit name="size" min="160x128" max="1920x1088" />
-            <Limit name="alignment" value="2x2" />
+            <Limit name="alignment" value="16x16" />
             <Limit name="block-size" value="16x16" />
-            <!-- max 1920x1088@30 -->
-            <Limit name="block-count" range="80-8160" />
-            <Limit name="blocks-per-second" range="80-244800" />
-            <Limit name="bitrate" range="1-60000000" />
             <Limit name="concurrent-instances" max="10" />
             <Limit name="performance-point-1920x1088" value="30" />
         <Feature name="special-codec" required="true" />
@@ -196,12 +134,8 @@
         <MediaCodec name="c2.mtk.hevc.encoder" type="video/hevc" >
             <Alias name="OMX.MTK.VIDEO.ENCODER.HEVC" />
             <Limit name="size" min="160x128" max="2560x1440" />
-            <Limit name="alignment" value="2x2" />
+            <Limit name="alignment" value="16x8" />
             <Limit name="block-size" value="16x16" />
-             <!-- max 2560x1440@30 -->
-            <Limit name="block-count" range="80-14400" />
-            <Limit name="blocks-per-second" range="80-432000" />
-            <Limit name="bitrate" range="1-60000000" />
             <Limit name="quality" range="0-100" default="50" />
             <Limit name="concurrent-instances" max="10" />
             <Feature name="bitrate-modes" value="VBR,CBR,CQ" />
@@ -219,6 +153,8 @@
             <Limit name="concurrent-instances" max="2" />
             <Feature name="bitrate-modes" value="VBR,CBR,CQ" />
             <Limit name="performance-point-3840x2160" value="30" />
+        </MediaCodec>
+        <MediaCodec name="c2.android.hevc.encoder" type="video/hevc" update="true" enabled="false">
         </MediaCodec>
     </Encoders>
 </MediaCodecs>

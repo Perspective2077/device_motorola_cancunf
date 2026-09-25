@@ -49,7 +49,6 @@ import android.util.SparseIntArray;
 import android.view.KeyEvent;
 
 import com.android.internal.os.DeviceKeyHandler;
-import lineageos.providers.LineageSettings;
 import org.lineageos.settings.device.Constants;
 
 import java.util.List;
@@ -61,6 +60,8 @@ public class TouchKeyHandler implements DeviceKeyHandler {
     private static final String GESTURE_WAKEUP_REASON = "singletap-gesture-wakeup";
     private static final String PULSE_ACTION = "com.android.systemui.doze.pulse";
     private static final int GESTURE_REQUEST = 0;
+    private static final int GESTURE_WAKELOCK_DURATION = 3000;
+    private static final int EVENT_PROCESS_WAKELOCK_DURATION = 500;
 
     private final Context mContext;
     private final AudioManager mAudioManager;
@@ -107,7 +108,6 @@ public class TouchKeyHandler implements DeviceKeyHandler {
         mEventHandler = new EventHandler();
 
         mCameraManager = mContext.getSystemService(CameraManager.class);
-        mRearCameraId = getRearCameraId();
         mCameraManager.registerTorchCallback(new TorchModeCallback(), mEventHandler);
 
         mVibrator = context.getSystemService(Vibrator.class);
@@ -137,19 +137,18 @@ public class TouchKeyHandler implements DeviceKeyHandler {
 
     public KeyEvent handleKeyEvent(final KeyEvent event) {
         final int action = mActionMapping.get(event.getScanCode(), -1);
-        if (action < 0 || !hasSetupCompleted()) {
+        if (action < 0 || event.getAction() != KeyEvent.ACTION_UP || !hasSetupCompleted()) {
             return event;
         }
 
-        if (action != 0 && !mEventHandler.hasMessages(GESTURE_REQUEST)
-                && event.getAction() != KeyEvent.ACTION_UP) {
+        if (action != 0 && !mEventHandler.hasMessages(GESTURE_REQUEST)) {
             final Message msg = getMessageForAction(action);
             if (mProximitySensor != null) {
-                mGestureWakeLock.acquire();
+                mGestureWakeLock.acquire(2 * 100);
                 mEventHandler.sendMessageDelayed(msg, 100);
                 processEvent(action);
             } else {
-                mGestureWakeLock.acquire();
+                mGestureWakeLock.acquire(EVENT_PROCESS_WAKELOCK_DURATION);
                 mEventHandler.sendMessage(msg);
             }
         }
@@ -163,26 +162,20 @@ public class TouchKeyHandler implements DeviceKeyHandler {
     }
 
     private void processEvent(final int action) {
-        mProximityWakeLock.acquire();
+        mProximityWakeLock.acquire(EVENT_PROCESS_WAKELOCK_DURATION);
         mSensorManager.registerListener(new SensorEventListener() {
             @Override
             public void onSensorChanged(SensorEvent event) {
-                if (mProximityWakeLock.isHeld())
-                    mProximityWakeLock.release();
+                mProximityWakeLock.release();
                 mSensorManager.unregisterListener(this);
                 if (!mEventHandler.hasMessages(GESTURE_REQUEST)) {
-                    // The sensor took too long; ignoring and releasing wakelock
-                    if (mGestureWakeLock.isHeld())
-                        mGestureWakeLock.release();
+                    // The sensor took too long; ignoring
                     return;
                 }
                 mEventHandler.removeMessages(GESTURE_REQUEST);
                 if (event.values[0] == mProximitySensor.getMaximumRange()) {
                     Message msg = getMessageForAction(action);
                     mEventHandler.sendMessage(msg);
-                } else {
-                    if (mGestureWakeLock.isHeld())
-                        mGestureWakeLock.release();
                 }
             }
 
@@ -244,19 +237,19 @@ public class TouchKeyHandler implements DeviceKeyHandler {
                     wakeDevice();
                     break;
             }
-            if (mGestureWakeLock.isHeld())
-                mGestureWakeLock.release();
         }
     }
 
     private void launchCamera() {
-        final Intent intent = new Intent(lineageos.content.Intent.ACTION_SCREEN_CAMERA_GESTURE);
+        mGestureWakeLock.acquire(GESTURE_WAKELOCK_DURATION);
+        final Intent intent = new Intent(android.content.Intent.ACTION_SCREEN_CAMERA_GESTURE);
         mContext.sendBroadcastAsUser(intent, UserHandle.CURRENT,
                 Manifest.permission.STATUS_BAR_SERVICE);
         doHapticFeedback();
     }
 
     private void launchBrowser() {
+        mGestureWakeLock.acquire(GESTURE_WAKELOCK_DURATION);
         mPowerManager.wakeUp(SystemClock.uptimeMillis(), GESTURE_WAKEUP_REASON);
         final Intent intent = getLaunchableIntent(
                 new Intent(Intent.ACTION_VIEW, Uri.parse("http:")));
@@ -265,6 +258,7 @@ public class TouchKeyHandler implements DeviceKeyHandler {
     }
 
     private void launchDialer() {
+        mGestureWakeLock.acquire(GESTURE_WAKELOCK_DURATION);
         mPowerManager.wakeUp(SystemClock.uptimeMillis(), GESTURE_WAKEUP_REASON);
         final Intent intent = new Intent(Intent.ACTION_DIAL, null);
         startActivitySafely(intent);
@@ -272,6 +266,7 @@ public class TouchKeyHandler implements DeviceKeyHandler {
     }
 
     private void launchEmail() {
+        mGestureWakeLock.acquire(GESTURE_WAKELOCK_DURATION);
         mPowerManager.wakeUp(SystemClock.uptimeMillis(), GESTURE_WAKEUP_REASON);
         final Intent intent = getLaunchableIntent(
                 new Intent(Intent.ACTION_VIEW, Uri.parse("mailto:")));
@@ -280,6 +275,7 @@ public class TouchKeyHandler implements DeviceKeyHandler {
     }
 
     private void launchMessages() {
+        mGestureWakeLock.acquire(GESTURE_WAKELOCK_DURATION);
         mPowerManager.wakeUp(SystemClock.uptimeMillis(), GESTURE_WAKEUP_REASON);
         final Intent intent = getLaunchableIntent(
                 new Intent(Intent.ACTION_VIEW, Uri.parse("sms:")));
@@ -290,6 +286,7 @@ public class TouchKeyHandler implements DeviceKeyHandler {
     private void toggleFlashlight() {
         String rearCameraId = getRearCameraId();
         if (rearCameraId != null) {
+            mGestureWakeLock.acquire(GESTURE_WAKELOCK_DURATION);
             try {
                 mCameraManager.setTorchMode(rearCameraId, !mTorchEnabled);
                 mTorchEnabled = !mTorchEnabled;
@@ -316,11 +313,13 @@ public class TouchKeyHandler implements DeviceKeyHandler {
     }
 
     private void volumeDown() {
+        mGestureWakeLock.acquire(GESTURE_WAKELOCK_DURATION);
         mAudioManager.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_LOWER, 0);
         doHapticFeedback();
     }
 
     private void volumeUp() {
+        mGestureWakeLock.acquire(GESTURE_WAKELOCK_DURATION);
         mAudioManager.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_RAISE, 0);
         doHapticFeedback();
     }
@@ -329,6 +328,7 @@ public class TouchKeyHandler implements DeviceKeyHandler {
         final boolean dozeEnabled = Settings.Secure.getInt(mContext.getContentResolver(),
                 Settings.Secure.DOZE_ENABLED, 1) != 0;
         if (dozeEnabled) {
+            mGestureWakeLock.acquire(GESTURE_WAKELOCK_DURATION);
             final Intent intent = new Intent(PULSE_ACTION);
             mContext.sendBroadcastAsUser(intent, UserHandle.CURRENT);
             doHapticFeedback();
@@ -336,6 +336,7 @@ public class TouchKeyHandler implements DeviceKeyHandler {
     }
 
     private void wakeDevice() {
+        mGestureWakeLock.acquire(GESTURE_WAKELOCK_DURATION);
         mPowerManager.wakeUp(SystemClock.uptimeMillis(), GESTURE_WAKEUP_REASON);
     }
 
@@ -375,7 +376,7 @@ public class TouchKeyHandler implements DeviceKeyHandler {
 
         if (mAudioManager.getRingerMode() != AudioManager.RINGER_MODE_SILENT) {
             final boolean enabled = Settings.System.getInt(mContext.getContentResolver(),
-                    LineageSettings.System.TOUCHSCREEN_GESTURE_HAPTIC_FEEDBACK, 1) != 0;
+                    Settings.System.TOUCHSCREEN_GESTURE_HAPTIC_FEEDBACK, 1) != 0;
             if (enabled) {
                 mVibrator.vibrate(VibrationEffect.get(VibrationEffect.EFFECT_HEAVY_CLICK));
             }

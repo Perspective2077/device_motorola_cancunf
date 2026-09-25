@@ -16,6 +16,7 @@
 
 package org.lineageos.settings.device.actions;
 
+import android.app.Fragment;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -28,49 +29,47 @@ import android.view.MenuItem;
 
 import android.provider.Settings;
 
-import androidx.fragment.app.Fragment;
 import androidx.preference.ListPreference;
 import androidx.preference.Preference;
-import androidx.preference.PreferenceFragmentCompat;
+import androidx.preference.PreferenceFragment;
 import androidx.preference.PreferenceManager;
 import androidx.preference.SwitchPreferenceCompat;
 
-import lineageos.hardware.LineageHardwareManager;
-import lineageos.hardware.TouchscreenGesture;
+import com.android.internal.lineage.hardware.LineageHardwareManager; // Need FWB support
+import com.android.internal.lineage.hardware.TouchscreenGesture; // Need FWB support
 import org.lineageos.settings.device.Constants;
 import com.android.settingslib.collapsingtoolbar.CollapsingToolbarBaseActivity;
-import com.android.settingslib.widget.SettingsBasePreferenceFragment;
 
 import java.lang.System;
 import java.util.ArrayList;
 import java.util.List;
 
 public class TapGestureSettings extends CollapsingToolbarBaseActivity
-        implements PreferenceFragmentCompat.OnPreferenceStartFragmentCallback {
+        implements PreferenceFragment.OnPreferenceStartFragmentCallback {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
         if (savedInstanceState == null) {
-            getSupportFragmentManager().beginTransaction()
+            getFragmentManager().beginTransaction()
                     .replace(com.android.settingslib.collapsingtoolbar.R.id.content_frame, new MainSettingsFragment())
                     .commit();
         }
     }
 
     @Override
-    public boolean onPreferenceStartFragment(PreferenceFragmentCompat preferenceFragment,
+    public boolean onPreferenceStartFragment(PreferenceFragment preferenceFragment,
             Preference preference) {
         Fragment instantiate = Fragment.instantiate(this, preference.getFragment(),
             preference.getExtras());
-        getSupportFragmentManager().beginTransaction().replace(
+        getFragmentManager().beginTransaction().replace(
                 android.R.id.content, instantiate).addToBackStack(preference.getKey()).commit();
 
         return true;
     }
 
-    public static class MainSettingsFragment extends SettingsBasePreferenceFragment {
+    public static class MainSettingsFragment extends PreferenceFragment {
 
         private static final String KEY_TAP_GESTURE = "tap_gesture";
         private static final String KEY_TAP_GESTURE_HAPTIC = "tap_gesture_haptic_feedback";
@@ -146,6 +145,7 @@ public class TapGestureSettings extends CollapsingToolbarBaseActivity
                 setEntryValues(org.lineageos.settings.device.R.array.tap_gesture_action_values);
                 setDefaultValue(String.valueOf(defaultAction));
 
+                setIconSpaceReserved(true);
                 setSummary("%s");
                 setDialogTitle(org.lineageos.settings.device.R.string.tap_gesture_action_dialog_title);
                 setTitle(getLocalizedString(

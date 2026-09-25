@@ -1,5 +1,9 @@
 # MTK connectivity .rc configure
 
+on post-fs-data
+    mkdir /data/vendor/stp_dump 0755 system system
+    mkdir /data/vendor/connsyslog 0755 system system
+
 on boot
 
 # WMT
@@ -14,6 +18,14 @@ service wmt_launcher /vendor/bin/wmt_launcher -p /vendor/firmware/ -o 1
     user system
     group system
 
+on property:persist.vendor.connsys.coredump.mode=1
+    start stp_dump
+
+on property:persist.vendor.connsys.coredump.mode=2
+    start stp_dump
+
+on property:persist.vendor.connsys.coredump.mode=0
+    stop stp_dump
 
 on property:vendor.connsys.driver.ready=yes && property:persist.vendor.connsys.coredump.mode=*
     write /proc/driver/wmt_user_proc "0x1 ${persist.vendor.connsys.coredump.mode}"
@@ -23,3 +35,9 @@ on property:vendor.connsys.driver.ready=yes && property:debug.vendor.connsys.sus
 
 on property:persist.vendor.em.dy.debug=1
     setprop persist.vendor.connsys.coredump.mode 0
+
+service stp_dump /vendor/bin/stp_dump3
+    user system
+    group system sdcard_rw misc
+    class core
+    disabled
